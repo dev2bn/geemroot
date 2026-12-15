@@ -384,3 +384,11 @@
   .gr-card:hover .gr-card-media img, .gr-thumb:hover .gr-thumb-img img, .gr-mini:hover .gr-mini-img img { transform: none; }
   .gr-mini:hover, .gr-thumb:hover { transform: none; }
 }
+
+/* ===== PRODUIT PHARE : PAS DE DEBORDEMENT ===== */
+@media (max-width: 860px) {
+  .gr-star { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .gr-star-media { position: relative; top: 0; width: 100%; max-width: 300px; height: auto; margin-inline: auto; aspect-ratio: 1; overflow: hidden; }
+  .gr-star-media img { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gr-star-body { position: relative; z-index: 1; }
+}
