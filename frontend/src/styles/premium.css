@@ -428,3 +428,19 @@ button.gr-bar-cart { border: 0; cursor: pointer; font-family: var(--gr-sans); }
   .gr-drawer-panel { inset: auto 0 0 0; width: 100%; height: 92dvh; border-radius: 1.4rem 1.4rem 0 0; transform: translateY(110%); }
   .gr-drawer.is-open .gr-drawer-panel { transform: none; }
 }
+
+/* ===== PANIER (TIROIR) : TITRES SANS RETOURS A LA LIGNE ===== */
+.gr-drawer-body, .gr-drawer-body * { min-width: 0; }
+.gr-drawer-body h1 { display: none; }
+.gr-drawer-body h2, .gr-drawer-body h3, .gr-drawer-body h4 { font-size: 1.05rem; line-height: 1.2; margin: 0; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.gr-drawer-body button, .gr-drawer-body .gr-btn { white-space: nowrap; letter-spacing: .08em; padding: .7rem 1.1rem; }
+.gr-drawer-body input, .gr-drawer-body select { width: 100%; box-sizing: border-box; }
+.gr-drawer-body table { display: table; table-layout: auto; font-size: .85rem; }
+.gr-drawer-body th, .gr-drawer-body td { padding: .5rem .3rem; }
+@media (max-width: 680px) {
+  .gr-drawer-body { padding: .9rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
+  .gr-drawer-body h2, .gr-drawer-body h3, .gr-drawer-body h4 { font-size: .98rem; }
+  .gr-drawer-body p, .gr-drawer-body li, .gr-drawer-body label, .gr-drawer-body td, .gr-drawer-body span { font-size: .88rem; }
+  .gr-drawer-body img { max-width: 64px; height: auto; }
+  .gr-drawer-head { font-size: 1.25rem; padding: .9rem 1rem; }
+}
