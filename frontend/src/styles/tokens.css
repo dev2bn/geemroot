@@ -1,0 +1,51 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+body.gr-body { background: #f5f2e8; }
+
+.gr {
+  --gr-bg: #f5f2e8;
+  --gr-bg-2: #ebe7d3;
+  --gr-card: #ffffff;
+  --gr-line: rgba(35, 43, 18, 0.14);
+  --gr-olive: #5e6b2e;
+  --gr-olive-deep: #232b12;
+  --gr-lime: #d7e36b;
+  --gr-sage: #dde3c2;
+  --gr-text: #1d2210;
+  --gr-text-dim: rgba(29, 34, 16, 0.64);
+  --gr-serif: 'Fraunces', Georgia, serif;
+  --gr-sans: 'DM Sans', system-ui, sans-serif;
+  --gr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gr-pad: clamp(1.1rem, 4vw, 4rem);
+  --gr-gap: clamp(0.6rem, 1.4vw, 1.1rem);
+  --gr-r: 1.25rem;
+  --gr-r2: 1.75rem;
+  background: var(--gr-bg);
+  color: var(--gr-text);
+  font-family: var(--gr-sans);
+  font-weight: 400;
+  line-height: 1.55;
+  min-height: 100vh;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+.gr *, .gr *::before, .gr *::after { box-sizing: border-box; }
+.gr ::selection { background: var(--gr-olive); color: var(--gr-bg); }
+
+.gr-display { font-family: var(--gr-serif); font-weight: 300; font-size: clamp(2.4rem, 6vw, 5.2rem); line-height: 1.02; letter-spacing: -0.02em; margin: 0; }
+.gr-display em { font-style: italic; color: var(--gr-olive); }
+.gr-title { font-family: var(--gr-serif); font-weight: 300; font-size: clamp(1.6rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: -0.01em; margin: 0; }
+.gr-title em { font-style: italic; color: var(--gr-olive); }
+.gr-eyebrow { display: inline-block; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gr-olive); font-weight: 600; margin-bottom: 0.7rem; }
+.gr-section { padding: clamp(2.2rem, 5vw, 4.5rem) var(--gr-pad); }
+.gr-wrap { max-width: 1400px; margin: 0 auto; }
+
+.gr-btn { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.7rem; border: 1px solid var(--gr-olive); border-radius: 999px; background: transparent; color: var(--gr-olive-deep); font: 500 0.78rem var(--gr-sans); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background 0.4s var(--gr-ease), color 0.4s var(--gr-ease), border-color 0.4s; }
+.gr-btn:hover { background: var(--gr-olive); color: var(--gr-bg); }
+.gr-btn--lime { background: var(--gr-lime); border-color: var(--gr-lime); color: var(--gr-olive-deep); }
+.gr-btn--lime:hover { background: var(--gr-olive-deep); border-color: var(--gr-olive-deep); color: var(--gr-lime); }
+.gr-btn--olive { background: var(--gr-olive); color: var(--gr-bg); }
+.gr-btn--olive:hover { background: var(--gr-olive-deep); border-color: var(--gr-olive-deep); }
+.gr-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) { .gr * { transition-duration: 0.01ms !important; animation: none !important; } }

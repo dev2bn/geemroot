@@ -1,0 +1,128 @@
+﻿=== FRONTEND ===
+public
+    favicon.svg
+    icons.svg
+src
+    assets
+        products
+            banner.png
+            products01.jpeg
+            products02.jpg
+            products03.jpg
+            products04.jpg
+            products05.png
+        hero.png
+        react.svg
+        vite.svg
+    components
+        Footer.jsx
+        FormPrompt.jsx
+        FormPrompt.jsx.bak
+        Hero.jsx
+        Hero.jsx.bak14
+        Navbar.jsx
+        Navbar.jsx.bak13
+        Navbar.jsx.bak15
+        ProductCard.jsx
+    pages
+        AdminAccounting.jsx
+        AdminAccounting.jsx.bak11
+        AdminCategories.jsx
+        AdminComments.jsx
+        AdminComments.jsx.bak
+        AdminCustomer.jsx
+        AdminCustomers.jsx
+        AdminCustomers.jsx.bak5
+        AdminFormEditor.jsx
+        AdminFormResults.jsx
+        AdminForms.jsx
+        AdminInvoice.jsx
+        AdminInvoice.jsx.bak17
+        AdminLayout.jsx
+        AdminLayout.jsx.bak
+        AdminLayout.jsx.bak13
+        AdminLayout.jsx.bak2
+        AdminLayout.jsx.bak4
+        AdminLayout.jsx.bak6
+        AdminLayout.jsx.bak7
+        AdminOrder.jsx
+        AdminOrder.jsx.bak16
+        AdminOrder.jsx.bak17
+        AdminOrders.jsx
+        AdminProductForm.jsx
+        AdminProductForm.jsx.bak12
+        AdminProductForm.jsx.bak4
+        AdminProducts.jsx
+        AdminSettings.jsx
+        AdminSettings.jsx.bak15
+        AdminStock.jsx
+        AdminStock.jsx.bak10
+        Cart.jsx
+        catalog.jsx
+        ProductDetail.jsx
+        Products.jsx
+    adminApi.js
+    App.css
+    App.jsx
+    App.jsx.bak
+    App.jsx.bak13
+    App.jsx.bak16
+    App.jsx.bak17
+    App.jsx.bak2
+    App.jsx.bak3
+    App.jsx.bak4
+    cart.jsx
+    config.js
+    index.css
+    index.css.bak15
+    index.css.bak16
+    index.css.bak17
+    index.css.bak7
+    index.css.bak8
+    index.css.bak9
+    main.jsx
+    productImages.js
+    settings.js
+    settings.js.bak15
+.gitignore
+.oxlintrc.json
+index.html
+package-lock.json
+package.json
+README.md
+vercel.json
+vite.config.js
+
+=== BACKEND ===
+src
+    routes
+        admin.js
+        admin.js.bak4
+        adminAccounting.js
+        adminComments.js
+        adminForms.js
+        comments.js
+        forms.js
+        orders.js
+        orders.js.bak
+        products.js
+        products.js.bak
+        settings.js
+        settings.js.bak15
+        upload.js
+        zones.js
+    uploads
+        0a50d2c2-9b79-473a-99ec-3b7082173978.png
+        3b27ec8f-ece9-4b32-a610-25ac0ae7fa0d.png
+        be2adb1d-83f9-4e45-806c-7e795d3e2ca6.png
+    db.js
+    index.js
+    index.js.bak
+    index.js.bak13
+    index.js.bak2
+.env
+.gitignore
+create-forms-tables.js
+migrate-accounting.js
+package-lock.json
+package.json

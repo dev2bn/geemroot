@@ -1,8 +1,9 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+﻿import { Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import FormPrompt from './components/FormPrompt'
 import Catalog from './pages/catalog'
+import Home from './pages/Home'
 import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
 import Cart from './pages/Cart'
@@ -24,15 +25,18 @@ import AdminSettings from './pages/AdminSettings'
 import AdminAccounting from './pages/AdminAccounting'
 
 export default function App() {
-  const isAdmin = useLocation().pathname.startsWith('/admin')
+  const { pathname } = useLocation()
+  const isAdmin = pathname.startsWith('/admin')
+  const isHome = pathname === '/' || /^\/(produits?|panier)(\/|$)/.test(pathname)
 
   return (
     <div className="app">
-      {!isAdmin && <Navbar />}
-      {!isAdmin && <FormPrompt />}
-      <main className={isAdmin ? '' : 'main'}>
+      {!isAdmin && !isHome && <Navbar />}
+      {!isAdmin && !isHome && <FormPrompt />}
+      <main className={isAdmin || isHome ? '' : 'main'}>
         <Routes>
-          <Route path="/" element={<Catalog />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/ancien" element={<Catalog />} />
           <Route path="/produits" element={<Products />} />
           <Route path="/produit/:id" element={<ProductDetail />} />
           <Route path="/panier" element={<Cart />} />
@@ -58,7 +62,8 @@ export default function App() {
           </Route>
         </Routes>
       </main>
-      {!isAdmin && <Footer />}
+      {!isAdmin && !isHome && <Footer />}
     </div>
   )
 }
+

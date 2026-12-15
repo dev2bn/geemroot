@@ -1,302 +1,172 @@
-import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { CURRENCY } from '../config.js'
-import { getProductImage } from '../productImages.js'
+﻿import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import GrShell from '../components/gr/GrShell'
+import GrProductCard from '../components/gr/GrProductCard'
 import { useCart } from '../cart.jsx'
-
-const fmt = (n) => Number(n).toLocaleString('fr-FR')
-
-const DEFAULT_TABS = {
-  usage: {
-    label: 'Utilisation',
-    text: "Appliquer quelques gouttes sur le cuir chevelu et masser doucement pendant 5 minutes. Laisser poser 30 minutes ou toute la nuit, puis rincer. Utiliser 2 à 3 fois par semaine.",
-  },
-  benefits: {
-    label: 'Bénéfices',
-    text: "Stimule la pousse, fortifie les racines, nourrit le cuir chevelu et protège les longueurs.",
-  },
-  ingredients: {
-    label: 'Ingrédients',
-    text: "Huiles 100 % naturelles. Liste complète des ingrédients à compléter.",
-  },
-}
-
-const TAB_FIELDS = {
-  usage: 'usage_text',
-  benefits: 'benefits_text',
-  ingredients: 'ingredients_text',
-}
+import { productImg, fmt, toLines, splitBenefit } from '../lib/productImg.js'
 
 export default function ProductDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const { add } = useCart()
-  const [product, setProduct] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const [quantity, setQuantity] = useState(1)
-  const [added, setAdded] = useState(false)
-  const [showForm, setShowForm] = useState(false)
-  const [showSummary, setShowSummary] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [tab, setTab] = useState('usage')
-  const [form, setForm] = useState({
-    customer_name: '',
-    phone: '',
-    email: '',
-    address: '',
-  })
-
+  const [p, setP] = useState(null)
+  const [status, setStatus] = useState('loading')
+  const [all, setAll] = useState([])
   const [comments, setComments] = useState([])
-  const [reviewForm, setReviewForm] = useState({ author_name: '', content: '' })
-  const [reviewSending, setReviewSending] = useState(false)
-  const [reviewMsg, setReviewMsg] = useState('')
-  const [reviewError, setReviewError] = useState('')
+  const [qty, setQty] = useState(1)
+  const [added, setAdded] = useState(false)
+  const [tab, setTab] = useState('benefits')
 
   useEffect(() => {
+    setStatus('loading')
+    setQty(1)
+    setTab('benefits')
+    window.scrollTo(0, 0)
     fetch(`/api/products/${id}`)
-      .then((r) => {
-        if (!r.ok) throw new Error('Produit introuvable')
-        return r.json()
-      })
-      .then((p) => setProduct(p))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
-  }, [id])
-
-  useEffect(() => {
+      .then((r) => { if (!r.ok) throw new Error('nf'); return r.json() })
+      .then((d) => { setP(d); setStatus('ok') })
+      .catch(() => setStatus('error'))
+    fetch('/api/products')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => setAll(Array.isArray(d) ? d : []))
+      .catch(() => {})
     fetch(`/api/comments/${id}`)
       .then((r) => (r.ok ? r.json() : []))
-      .then((list) => setComments(Array.isArray(list) ? list : []))
-      .catch(() => setComments([]))
+      .then((d) => setComments(Array.isArray(d) ? d : []))
+      .catch(() => {})
   }, [id])
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
+  const similar = useMemo(() => {
+    if (!p) return []
+    const others = all.filter((x) => String(x.id) !== String(p.id))
+    const same = others.filter((x) => x.category === p.category)
+    const rest = others.filter((x) => x.category !== p.category)
+    return [...same, ...rest].slice(0, 4)
+  }, [all, p])
+
+  if (status === 'loading') return <GrShell><p className="gr-empty">Chargement…</p></GrShell>
+  if (status === 'error' || !p) {
+    return (
+      <GrShell>
+        <div className="gr-empty">
+          <h1 className="gr-title">Produit introuvable</h1>
+          <p style={{ margin: '1rem 0 1.6rem' }}>Ce produit n'existe plus ou le lien est incorrect.</p>
+          <Link to="/produits" className="gr-btn gr-btn--olive">Retour à la boutique</Link>
+        </div>
+      </GrShell>
+    )
   }
 
-  const handleReviewChange = (e) => {
-    setReviewForm({ ...reviewForm, [e.target.name]: e.target.value })
+  const out = p.stock < 1
+  const low = !out && p.stock <= 3
+  const benefits = toLines(p.benefits_text)
+  let ingredients = toLines(p.ingredients_text)
+  if (ingredients.length === 1) ingredients = ingredients[0].split(/[,;]/).map((s) => s.trim()).filter(Boolean)
+  const usage = toLines(p.usage_text || p.how_to_use || p.usage || '')
+
+  const panels = [
+    benefits.length && ['benefits', 'Bienfaits'],
+    ingredients.length && ['ingredients', 'Ingrédients'],
+    usage.length && ['usage', 'Utilisation'],
+  ].filter(Boolean)
+  const active = panels.find((x) => x[0] === tab) ? tab : panels[0]?.[0]
+
+  const addToCart = () => {
+    add(p, qty)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1500)
   }
-
-  const submitReview = async (e) => {
-    e.preventDefault()
-    setReviewSending(true)
-    setReviewError('')
-    setReviewMsg('')
-    try {
-      const res = await fetch('/api/comments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          product_id: Number(id),
-          author_name: reviewForm.author_name.trim(),
-          content: reviewForm.content.trim(),
-        }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || "Erreur lors de l'envoi de l'avis")
-      setReviewForm({ author_name: '', content: '' })
-      setReviewMsg('Merci, votre avis sera publié après validation.')
-    } catch (err) {
-      setReviewError(err.message)
-    } finally {
-      setReviewSending(false)
-    }
+  const orderNow = () => {
+    add(p, qty)
+    navigate('/panier')
   }
-
-  const subtotal = product ? Number(product.price) * quantity : 0
-  const formValid = form.customer_name && form.phone && form.email && form.address
-  const reviewValid = reviewForm.author_name.trim() && reviewForm.content.trim()
-
-  const confirmOrder = async () => {
-    setSending(true)
-    setError('')
-    try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          items: [{ product_id: product.id, quantity }],
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Erreur lors de la commande')
-      window.location.href = data.whatsappUrl
-    } catch (err) {
-      setError(err.message)
-      setSending(false)
-    }
-  }
-
-  if (loading) return <p>Chargement...</p>
-  if (!product) return <p className="error">{error || 'Produit introuvable'}</p>
-
-  const img = /^(https?:)?\/\/|^\/api\/uploads\//.test(product.image_url || '') ? product.image_url : getProductImage(product)
-  const outOfStock = product.stock < 1
-
-  const tabs = Object.fromEntries(
-    Object.entries(DEFAULT_TABS).map(([k, t]) => [
-      k,
-      { label: t.label, text: product[TAB_FIELDS[k]] || t.text },
-    ])
-  )
 
   return (
-    <div className="pd">
-      <nav className="pd-crumbs">
-        <Link to="/">Accueil</Link>
-        <span>›</span>
-        <Link to="/">Produits</Link>
-        <span>›</span>
-        <strong>{product.name}</strong>
-      </nav>
+    <GrShell>
+      <div className="gr-crumbs">
+        <Link to="/produits">Boutique</Link><i>/</i>
+        {p.category && <><Link to={`/produits?rubrique=${encodeURIComponent(p.category)}`}>{p.category}</Link><i>/</i></>}
+        <span>{p.name}</span>
+      </div>
 
-      <div className="pd-grid">
-        <div>
-          <div className="pd-frame">
-            {img && <img src={img} alt={product.name} />}
-          </div>
-          <div className="pd-thumbs">
-            {[0, 1, 2, 3].map((i) => (
-              <button key={i} className={`pd-thumb ${i === 0 ? 'active' : ''}`} type="button">
-                {img && <img src={img} alt="" />}
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="gr-pd">
+        <div className="gr-pd-media"><img src={productImg(p)} alt={p.name} /></div>
 
-        <div className="pd-info">
-          <div className="pd-head">
-            <h1>{product.name}</h1>
-            <span className="pd-badge">Best seller</span>
+        <div className="gr-pd-info">
+          <div>
+            {p.category && <span className="gr-eyebrow">{p.category}</span>}
+            <h1>{p.name}</h1>
           </div>
-          <p className="pd-price">{fmt(product.price)} {CURRENCY}</p>
-          <p className="pd-desc">{product.description}</p>
+          <div className="gr-pd-price">{fmt(p.price)}</div>
+          {p.description && <p className="gr-pd-desc">{p.description}</p>}
 
-          {!showForm && (
-            <>
-              <p className="pd-label">Quantité</p>
-              <div className="pd-qty-row">
-                <div className="pd-qty">
-                  <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button>
-                  <span>{quantity}</span>
-                  <button type="button" onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}>+</button>
-                </div>
-                <small>Stock : {product.stock}</small>
+          <span className={`gr-stock ${out ? 'is-out' : low ? 'is-low' : ''}`}>
+            {out ? 'Rupture de stock' : low ? `Plus que ${p.stock} en stock` : 'En stock'}
+          </span>
+
+          <div className="gr-buy">
+            <div className="gr-qty">
+              <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Moins">−</button>
+              <span>{qty}</span>
+              <button onClick={() => setQty((q) => Math.min(p.stock || 1, q + 1))} aria-label="Plus">+</button>
+            </div>
+            <button className="gr-btn gr-btn--olive" onClick={addToCart} disabled={out}>
+              {added ? 'Ajouté ✓' : 'Ajouter au panier'}
+            </button>
+            <button className="gr-btn gr-btn--lime" onClick={orderNow} disabled={out}>Commander</button>
+          </div>
+
+          <div className="gr-trust">
+            <div><b>Paiement</b>À la livraison</div>
+            <div><b>Commande</b>Confirmée sur WhatsApp</div>
+            <div><b>Formules</b>Ingrédients naturels</div>
+          </div>
+
+          {panels.length > 0 && (
+            <div>
+              <div className="gr-tabs" style={{ marginBottom: '.8rem' }}>
+                {panels.map(([k, label]) => (
+                  <button key={k} className={`gr-tab ${active === k ? 'is-on' : ''}`} onClick={() => setTab(k)}>{label}</button>
+                ))}
               </div>
-
-              <button className="pd-btn-dark" onClick={() => setShowForm(true)} disabled={outOfStock}>
-                {outOfStock ? 'Rupture de stock' : 'Commander maintenant'}
-              </button>
-              <button
-                className="pd-btn-outline"
-                type="button"
-                disabled={outOfStock}
-                onClick={() => {
-                  add(product, quantity)
-                  setAdded(true)
-                }}
-              >
-                {added ? 'Ajouté ✓' : 'Ajouter au panier'}
-              </button>
-              {added && <Link to="/panier" className="pd-small">Voir le panier →</Link>}
-            </>
-          )}
-
-          {showForm && !showSummary && (
-            <div className="pd-form">
-              <h3>Vos informations</h3>
-              <input name="customer_name" placeholder="Nom" value={form.customer_name} onChange={handleChange} />
-              <input name="phone" placeholder="Téléphone" value={form.phone} onChange={handleChange} />
-              <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} />
-              <textarea name="address" placeholder="Adresse de livraison" value={form.address} onChange={handleChange} />
-              <button className="pd-btn-dark" onClick={() => setShowSummary(true)} disabled={!formValid}>
-                Voir le récapitulatif
-              </button>
-              <button className="pd-btn-outline" onClick={() => setShowForm(false)}>Retour</button>
+              <div className="gr-pd-panel">
+                {active === 'benefits' && benefits.map((b, i) => {
+                  const [t, d] = splitBenefit(b)
+                  return <div className="gr-benefit" key={i}>{t ? <><b>{t}</b><span>{d}</span></> : <span>{d}</span>}</div>
+                })}
+                {active === 'ingredients' && (
+                  <div className="gr-chips">{ingredients.map((x, i) => <span className="gr-chip" key={i}>{x}</span>)}</div>
+                )}
+                {active === 'usage' && usage.map((u, i) => <div className="gr-benefit" key={i}><span>{u}</span></div>)}
+              </div>
             </div>
           )}
-
-          {showSummary && (
-            <div className="pd-form">
-              <h3>Récapitulatif</h3>
-              <div className="pd-sum">
-                <p><span>{product.name} x{quantity}</span><span>{fmt(subtotal)} {CURRENCY}</span></p>
-                <p><span>Livraison</span><span>à confirmer</span></p>
-                <p className="pd-total"><span>Sous-total</span><span>{fmt(subtotal)} {CURRENCY}</span></p>
-              </div>
-              <p className="pd-small">
-                Paiement à la livraison.<br />
-                {form.customer_name} · {form.phone}<br />
-                {form.address}
-              </p>
-              <button className="pd-btn-dark" onClick={confirmOrder} disabled={sending}>
-                {sending ? 'Envoi...' : 'Confirmer et envoyer sur WhatsApp'}
-              </button>
-              <button className="pd-btn-outline" onClick={() => setShowSummary(false)} disabled={sending}>
-                Modifier
-              </button>
-            </div>
-          )}
-
-          {error && <p className="error">{error}</p>}
-
-          <div className="pd-tabs">
-            {Object.entries(tabs).map(([key, t]) => (
-              <button
-                key={key}
-                type="button"
-                className={tab === key ? 'active' : ''}
-                onClick={() => setTab(key)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <p className="pd-tab-text">{tabs[tab].text}</p>
         </div>
       </div>
 
-      <section className="pd-reviews">
-        <h2>Avis clients ({comments.length})</h2>
+      {comments.length > 0 && (
+        <section className="gr-reviews-block">
+          <span className="gr-eyebrow">Avis clients</span>
+          <div className="gr-reviews" style={{ marginTop: '.6rem' }}>
+            {comments.slice(0, 6).map((c) => (
+              <div className="gr-review" key={c.id}>
+                <p>« {c.content} »</p>
+                <small>{c.author_name}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
-        {comments.length === 0 && <p className="pd-small">Aucun avis pour le moment.</p>}
-
-        <ul className="pd-review-list">
-          {comments.map((c) => (
-            <li key={c.id} className="pd-review">
-              <strong>{c.author_name}</strong>
-              <small> · {new Date(c.created_at).toLocaleDateString('fr-FR')}</small>
-              <p>{c.content}</p>
-            </li>
-          ))}
-        </ul>
-
-        <form className="pd-form" onSubmit={submitReview}>
-          <h3>Laisser un avis</h3>
-          <input
-            name="author_name"
-            placeholder="Votre nom"
-            maxLength={60}
-            value={reviewForm.author_name}
-            onChange={handleReviewChange}
-          />
-          <textarea
-            name="content"
-            placeholder="Votre commentaire"
-            maxLength={1000}
-            value={reviewForm.content}
-            onChange={handleReviewChange}
-          />
-          <button className="pd-btn-dark" type="submit" disabled={!reviewValid || reviewSending}>
-            {reviewSending ? 'Envoi...' : "Envoyer l'avis"}
-          </button>
-          {reviewMsg && <p className="pd-small">{reviewMsg}</p>}
-          {reviewError && <p className="error">{reviewError}</p>}
-        </form>
-      </section>
-    </div>
+      {similar.length > 0 && (
+        <section className="gr-similar">
+          <span className="gr-eyebrow">À découvrir aussi</span>
+          <h2 className="gr-title" style={{ margin: '.2rem 0 1.4rem' }}>Complétez votre <em>rituel</em></h2>
+          <div className="gr-grid" style={{ margin: 0 }}>
+            {similar.map((x, i) => <GrProductCard key={x.id} p={x} i={i} />)}
+          </div>
+        </section>
+      )}
+    </GrShell>
   )
 }
