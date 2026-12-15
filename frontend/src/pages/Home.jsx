@@ -137,7 +137,7 @@ export default function Home() {
 
       {/* HERO */}
       <section className="gr-hero">
-        <div className="gr-hero-media"><img src={heroImg} alt="" /></div>
+        <div className="gr-hero-media"><img src={heroImg} alt="" fetchPriority="high" decoding="async" /></div>
         <div className="gr-hero-text">
           <span className="gr-eyebrow">Gem Roots · Soins capillaires naturels</span>
           <h1 className="gr-display">
@@ -351,5 +351,6 @@ export default function Home() {
     </div>
   )
 }
+
 
 
