@@ -78,7 +78,7 @@ export default function ProductDetail() {
   }
   const orderNow = () => {
     add(p, qty)
-    navigate('/panier')
+    window.dispatchEvent(new Event('gr:open-cart'))
   }
 
   return (
@@ -167,4 +167,5 @@ export default function ProductDetail() {
     </GrShell>
   )
 }
+
 
