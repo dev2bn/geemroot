@@ -392,3 +392,20 @@
   .gr-star-media img { position: static; display: block; width: 100%; height: 100%; object-fit: cover; }
   .gr-star-body { position: relative; z-index: 1; }
 }
+
+/* ===== AVIS CLIENTS ===== */
+.gr-reviews-block { text-align: left; }
+.gr-reviews-block .gr-title { font-size: clamp(1.3rem, 2.2vw, 1.8rem); margin-bottom: 1.3rem !important; }
+.gr-reviews { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: 1.2rem !important; }
+.gr-review { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.1rem; padding: 2.1rem 1.3rem 1.1rem; background: #e4e9cc; border: 0; border-radius: 1.1rem; box-shadow: none; }
+.gr-review::before { content: '\201C'; position: absolute; top: .35rem; left: 1rem; font-family: var(--gr-serif); font-size: 3.2rem; line-height: 1; color: var(--gr-olive); opacity: .35; }
+.gr-review p { margin: 0; font-family: var(--gr-serif); font-style: italic; font-size: .98rem; line-height: 1.5; color: var(--gr-text); }
+.gr-review-by { display: flex; align-items: center; gap: .6rem; padding-top: .8rem; border-top: 1px solid rgba(94,107,46,.18); }
+.gr-review-av { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--gr-olive); color: var(--gr-bg); font-size: .75rem; font-weight: 600; }
+.gr-review small { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--gr-olive); }
+@media (max-width: 900px) { .gr-reviews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .gr-reviews { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: .7rem; margin-inline: calc(var(--gr-pad) * -1); padding: 0 var(--gr-pad) .4rem; scrollbar-width: none; }
+  .gr-reviews::-webkit-scrollbar { display: none; }
+  .gr-review { flex: 0 0 82%; scroll-snap-align: start; }
+}

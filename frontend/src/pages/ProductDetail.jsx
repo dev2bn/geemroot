@@ -146,13 +146,10 @@ export default function ProductDetail() {
 
       {comments.length > 0 && (
         <section className="gr-reviews-block">
-          <span className="gr-eyebrow">Avis clients</span>
+          <span className="gr-eyebrow">Avis clients</span><h2 className="gr-title" style={{ margin: '.2rem 0 0' }}>Ils en <em>parlent</em></h2>
           <div className="gr-reviews" style={{ marginTop: '.6rem' }}>
             {comments.slice(0, 6).map((c) => (
-              <div className="gr-review" key={c.id}>
-                <p>« {c.content} »</p>
-                <small>{c.author_name}</small>
-              </div>
+              <div className="gr-review" key={c.id}><p>{c.content}</p><div className="gr-review-by"><span className="gr-review-av">{(c.author_name || '?').trim().charAt(0).toUpperCase()}</span><small>{c.author_name}</small></div></div>
             ))}
           </div>
         </section>
@@ -170,3 +167,4 @@ export default function ProductDetail() {
     </GrShell>
   )
 }
+
