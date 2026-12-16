@@ -194,3 +194,7 @@ body:has(.adl), body:has(.adm-login) { background:#f5f6f0; }
 .st-table .st-page > span:first-child { text-align:left; }
 .st-table .st-head { font-size:.8rem; font-weight:600; color:var(--mute,#5f6750); border-top:0; }
 @media (max-width:680px) { .st-table .st-page { grid-template-columns:minmax(0,1fr) 3rem 4.5rem 5rem; gap:.4rem; font-size:.82rem; } }
+
+/* ===== STATISTIQUES : EXPORT ===== */
+.st-export { display:flex; flex-wrap:wrap; gap:.5rem; }
+@media (max-width:680px) { .st .adm-head { flex-direction:column; align-items:flex-start; } }

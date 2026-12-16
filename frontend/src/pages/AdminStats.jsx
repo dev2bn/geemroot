@@ -68,11 +68,29 @@ export default function AdminStats() {
   }, [d, days])
 
   const maxDay = Math.max(1, ...series.map((x) => x.visitors))
+  const [busy, setBusy] = useState('')
+  const exportCsv = async (type) => {
+    setBusy(type)
+    try {
+      const r = await fetch(`/api/admin/stats/export?days=${days}&type=${type}`, { headers: headers() })
+      if (!r.ok) throw new Error('Export impossible')
+      const url = URL.createObjectURL(await r.blob())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `statistiques-${type}-${days}j.csv`
+      document.body.appendChild(a); a.click(); a.remove()
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy('')
+    }
+  }
   const press = (fn) => ({ role: 'button', tabIndex: 0, onClick: fn, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() } } })
 
   return (
     <div className="st">
-      <div className="adm-head"><h1>Statistiques</h1></div>
+      <div className="adm-head"><h1>Statistiques</h1><div className="st-export"><button type="button" disabled={!!busy} onClick={() => exportCsv('summary')}>{busy === 'summary' ? 'Export...' : 'Exporter le résumé'}</button><button type="button" disabled={!!busy} onClick={() => exportCsv('events')}>{busy === 'events' ? 'Export...' : 'Exporter le détail'}</button></div></div>
       <div className="adm-filters">
         {RANGES.map(([v, l]) => (
           <button key={v} className={days === v ? 'active' : ''} onClick={() => setDays(v)}>{l}</button>
@@ -142,3 +160,4 @@ export default function AdminStats() {
     </div>
   )
 }
+
