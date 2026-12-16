@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import pool from '../db.js';
 
 const router = Router();
@@ -28,7 +28,7 @@ function validate(body) {
       if (options.length < 2) return { error: `Au moins 2 choix pour : ${label}` };
     }
     out.push({
-      step: Math.max(1, Number(q.step) || 1),
+      id: q.id, step: Math.max(1, Number(q.step) || 1),
       type: q.type,
       label,
       options,
@@ -39,17 +39,29 @@ function validate(body) {
 }
 
 async function saveQuestions(client, formId, questions) {
-  await client.query('DELETE FROM form_questions WHERE form_id = $1', [formId]);
+  const ex = await client.query('SELECT id FROM form_questions WHERE form_id = $1', [formId]);
+  const existing = new Set(ex.rows.map((r) => r.id));
+  const kept = new Set();
   let pos = 0;
   for (const q of questions) {
-    await client.query(
-      `INSERT INTO form_questions (form_id, step, position, type, label, options, required)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [formId, q.step, pos++, q.type, q.label, JSON.stringify(q.options), q.required]
-    );
+    const qid = Number(q.id);
+    if (qid && existing.has(qid)) {
+      await client.query(
+        'UPDATE form_questions SET step=$1, position=$2, type=$3, label=$4, options=$5, required=$6 WHERE id=$7 AND form_id=$8',
+        [q.step, pos++, q.type, q.label, JSON.stringify(q.options), q.required, qid, formId]
+      );
+      kept.add(qid);
+    } else {
+      await client.query(
+        'INSERT INTO form_questions (form_id, step, position, type, label, options, required) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+        [formId, q.step, pos++, q.type, q.label, JSON.stringify(q.options), q.required]
+      );
+    }
+  }
+  for (const id of existing) {
+    if (!kept.has(id)) await client.query('DELETE FROM form_questions WHERE id = $1', [id]);
   }
 }
-
 // Liste
 router.get('/', async (req, res) => {
   try {

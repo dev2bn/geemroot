@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 
 const headers = () => ({ 'x-admin-key': localStorage.getItem('adminKey') || '', 'Content-Type': 'application/json' })
@@ -36,7 +36,7 @@ export default function AdminFormEditor() {
         const keys = [...new Set(d.questions.map((q) => q.step))].sort((a, b) => a - b)
         const grouped = keys.map((k) =>
           d.questions.filter((q) => q.step === k).map((q) => ({
-            type: q.type,
+            id: q.id, type: q.type,
             label: q.label,
             options: (q.options || []).join('\n'),
             required: q.required,
@@ -62,7 +62,7 @@ export default function AdminFormEditor() {
       const questions = steps.flatMap((qs, si) =>
         qs.map((q) => ({
           step: si + 1,
-          type: q.type,
+          id: q.id, type: q.type,
           label: q.label,
           options: q.options.split('\n').map((o) => o.trim()).filter(Boolean),
           required: q.required,

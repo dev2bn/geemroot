@@ -936,3 +936,7 @@ img { max-width: 100%; }
   .inv-bar { justify-content: flex-end; }
   .inv-page { border-radius: 10px; margin-bottom: 24px; }
 }
+
+/* ===== BULLE FORMULAIRE : TOUJOURS VISIBLE ===== */
+.fp-bubble { z-index: 950; right: calc(16px + env(safe-area-inset-right, 0px)); width: 56px; height: 56px; }
+@media (max-width: 680px) { .fp-bubble { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }

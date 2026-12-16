@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 
 const headers = () => ({ 'x-admin-key': localStorage.getItem('adminKey') || '' })
@@ -17,7 +17,7 @@ function Bar({ label, count, total }) {
 
 function Stats({ q, responses }) {
   const values = responses.map((r) => r.answers?.[q.id]).filter((v) => v !== undefined && v !== null && v !== '')
-  const total = responses.length
+  const total = values.length
 
   if (['single', 'multi', 'select', 'yesno'].includes(q.type)) {
     const opts = q.type === 'yesno' ? ['Oui', 'Non'] : q.options

@@ -32,7 +32,7 @@ export default function App() {
   return (
     <div className="app">
       {!isAdmin && !isHome && <Navbar />}
-      {!isAdmin && !isHome && <FormPrompt />}
+      {!isAdmin && <FormPrompt />}
       <main className={isAdmin || isHome ? '' : 'main'}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -66,4 +66,5 @@ export default function App() {
     </div>
   )
 }
+
 
