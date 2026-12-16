@@ -10,6 +10,7 @@ export default function FormPrompt() {
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState(false)
+  const [tip, setTip] = useState(() => { try { return sessionStorage.getItem('fpTip') !== '1' } catch (e) { return true } })
 
   useEffect(() => {
     fetch('/api/forms/active')
@@ -129,17 +130,15 @@ export default function FormPrompt() {
     return null
   }
 
-  const text = form.banner_text || form.title
 
   return (
     <>
-      <div className="fp-banner" onClick={() => setOpen(true)}>
-        <div className="fp-track">
-          <span>{text}</span><span>{text}</span><span>{text}</span><span>{text}</span>
+      {tip && !open && (
+        <div className="fp-tip" onClick={() => setOpen(true)} role="button">
+          <span>Formulaire rapide (1 min) : donnez-nous votre avis pour améliorer la boutique.</span>
+          <button type="button" className="fp-tip-x" aria-label="Masquer" onClick={(e) => { e.stopPropagation(); setTip(false); try { sessionStorage.setItem('fpTip', '1') } catch (err) {} }}>✕</button>
         </div>
-      </div>
-
-      <button className="fp-bubble" onClick={() => setOpen(true)} aria-label="Ouvrir le formulaire">?</button>
+      )}<button className="fp-bubble" onClick={() => setOpen(true)} aria-label="Ouvrir le formulaire">?</button>
 
       {open && (
         <div className="fp-overlay" onClick={close}>
@@ -177,3 +176,4 @@ export default function FormPrompt() {
     </>
   )
 }
+
