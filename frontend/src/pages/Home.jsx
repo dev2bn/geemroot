@@ -126,7 +126,7 @@ export default function Home() {
     navigate('/panier')
   }
 
-  const heroImg = settings.hero_image || heroFallback
+  const heroImg = settings.hero_image || ''
   const benefits = star ? toLines(star.benefits_text).slice(0, 3) : []
   const ingredients = star ? toLines(star.ingredients_text) : []
 
@@ -137,7 +137,7 @@ export default function Home() {
 
       {/* HERO */}
       <section className="gr-hero">
-        <div className="gr-hero-media"><img src={heroImg} alt="" fetchPriority="high" decoding="async" /></div>
+        <div className="gr-hero-media" style={{ background: '#232b12' }}>{heroImg && <img src={heroImg} alt="" fetchPriority="high" decoding="async" />}</div>
         <div className="gr-hero-text">
           <span className="gr-eyebrow">Gem Roots · Soins capillaires naturels</span>
           <h1 className="gr-display">
@@ -351,6 +351,7 @@ export default function Home() {
     </div>
   )
 }
+
 
 
 
