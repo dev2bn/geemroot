@@ -14,6 +14,7 @@ import adminCommentsRouter from './routes/adminComments.js';
 import formsRouter from './routes/forms.js';
 import adminFormsRouter from './routes/adminForms.js';
 import statsRouter, { trackRouter } from './routes/analytics.js';
+import statsExportRouter from './routes/statsExport.js';
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app.use(express.json());
 app.use('/api/admin/comments', adminCommentsRouter);
 app.use('/api/comments', commentsRouter);
 app.use('/api/admin/forms', adminFormsRouter);
+app.use('/api/admin/stats/export', statsExportRouter);
 app.use('/api/admin/stats', statsRouter);
 app.use('/api/track', trackRouter);
 app.use('/api/forms', formsRouter);
@@ -51,3 +53,4 @@ app.get('/api/health', async (req, res) => {
 
    const PORT = process.env.PORT || 5000
    app.listen(PORT, () => console.log(`Serveur lancé sur ${PORT}`))
+

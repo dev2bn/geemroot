@@ -69,15 +69,19 @@ export default function AdminStats() {
 
   const maxDay = Math.max(1, ...series.map((x) => x.visitors))
   const [busy, setBusy] = useState('')
-  const exportCsv = async (type) => {
+  const [openExp, setOpenExp] = useState(false)
+  const [fmt, setFmt] = useState('xlsx')
+  const [kind, setKind] = useState('summary')
+  const canDetail = fmt === 'xlsx' || fmt === 'csv'
+  const exportCsv = async (type, fmt = 'xlsx') => {
     setBusy(type)
     try {
-      const r = await fetch(`/api/admin/stats/export?days=${days}&type=${type}`, { headers: headers() })
+      const r = await fetch(`/api/admin/stats/export?days=${days}&type=${type}&format=${fmt}`, { headers: headers() })
       if (!r.ok) throw new Error('Export impossible')
       const url = URL.createObjectURL(await r.blob())
       const a = document.createElement('a')
       a.href = url
-      a.download = `statistiques-${type}-${days}j.csv`
+      a.download = `statistiques-${type}-${days}j.${fmt}`
       document.body.appendChild(a); a.click(); a.remove()
       URL.revokeObjectURL(url)
     } catch (e) {
@@ -90,7 +94,7 @@ export default function AdminStats() {
 
   return (
     <div className="st">
-      <div className="adm-head"><h1>Statistiques</h1><div className="st-export"><button type="button" disabled={!!busy} onClick={() => exportCsv('summary')}>{busy === 'summary' ? 'Export...' : 'Exporter le résumé'}</button><button type="button" disabled={!!busy} onClick={() => exportCsv('events')}>{busy === 'events' ? 'Export...' : 'Exporter le détail'}</button></div></div>
+      <div className="adm-head"><h1>Statistiques</h1><div className="st-export"><button type="button" className="st-exp-btn" onClick={() => setOpenExp(!openExp)}>Exporter</button>{openExp && (<div className="st-exp-panel"><p className="st-exp-l">Format</p><div className="st-chips">{[['xlsx', 'Excel'], ['pdf', 'PDF'], ['docx', 'Word'], ['csv', 'CSV']].map(([v, l]) => (<button type="button" key={v} className={fmt === v ? 'on' : ''} onClick={() => setFmt(v)}>{l}</button>))}</div><p className="st-exp-l">Contenu</p><div className="st-chips"><button type="button" className={!canDetail || kind === 'summary' ? 'on' : ''} onClick={() => setKind('summary')}>Résumé</button><button type="button" disabled={!canDetail} className={canDetail && kind === 'events' ? 'on' : ''} onClick={() => setKind('events')}>Détail</button></div><p className="st-exp-note">Période : {RANGES.find(([v]) => v === days)[1]}{!canDetail ? ' · le détail existe en Excel et CSV' : ''}</p><button type="button" className="st-exp-go" disabled={!!busy} onClick={async () => { await exportCsv(canDetail ? kind : 'summary', fmt); setOpenExp(false) }}>{busy ? 'Export...' : 'Télécharger'}</button></div>)}</div></div>
       <div className="adm-filters">
         {RANGES.map(([v, l]) => (
           <button key={v} className={days === v ? 'active' : ''} onClick={() => setDays(v)}>{l}</button>
@@ -160,4 +164,5 @@ export default function AdminStats() {
     </div>
   )
 }
+
 
