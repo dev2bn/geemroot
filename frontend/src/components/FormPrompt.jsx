@@ -135,7 +135,7 @@ export default function FormPrompt() {
     <>
       {tip && !open && (
         <div className="fp-tip" onClick={() => setOpen(true)} role="button">
-          <span>Formulaire rapide (1 min) : donnez-nous votre avis pour améliorer la boutique.</span>
+          <span>Donnez-nous votre avis en 1 minute</span>
           <button type="button" className="fp-tip-x" aria-label="Masquer" onClick={(e) => { e.stopPropagation(); setTip(false); try { sessionStorage.setItem('fpTip', '1') } catch (err) {} }}>✕</button>
         </div>
       )}<button className="fp-bubble" onClick={() => setOpen(true)} aria-label="Ouvrir le formulaire">?</button>
@@ -176,4 +176,5 @@ export default function FormPrompt() {
     </>
   )
 }
+
 
