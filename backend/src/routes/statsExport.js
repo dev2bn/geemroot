@@ -183,9 +183,10 @@ async function buildXlsx(d, eventsRows) {
 
 /* ============================== PDF ============================== */
 function buildPdf(d) {
-  const doc = new PDFDocument({ size: 'A4', margin: 44, bufferPages: true, info: { Title: 'Statistiques Gemroot', Author: 'Gemroot' } });
+  const doc = new PDFDocument({ size: 'A4', margins: { top: 44, left: 44, right: 44, bottom: 0 }, bufferPages: true, info: { Title: 'Statistiques Gemroot', Author: 'Gemroot' } });
   const chunks = [];
   doc.on('data', (c) => chunks.push(c));
+  doc.on('error', (e) => console.error('PDF', e));
   const done = new Promise((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
   const L = 44;
   const PW = doc.page.width;
@@ -289,7 +290,6 @@ function buildPdf(d) {
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i++) {
     doc.switchToPage(i);
-    doc.page.margins.bottom = 0;
     doc.moveTo(L, PH - 44).lineTo(L + Wd, PH - 44).lineWidth(0.5).strokeColor(hex('line')).stroke();
     doc.fillColor(hex('mute')).font('Helvetica').fontSize(8).text(`Gemroot  ·  Statistiques  ·  Page ${i + 1} / ${range.count}`, L, PH - 34, { width: Wd, align: 'center', lineBreak: false });
   }
@@ -433,6 +433,8 @@ router.get('/', async (req, res, next) => {
     } else {
       buf = Buffer.from(await buildDocx(d));
     }
+    if (!buf || !buf.length) throw new Error('Fichier vide: ' + fmt);
+    res.setHeader('Content-Length', buf.length);
     res.setHeader('Content-Type', MIME[fmt]);
     res.setHeader('Content-Disposition', `attachment; filename="statistiques-gemroot-${days}j.${fmt}"`);
     res.send(buf);
@@ -443,3 +445,6 @@ router.get('/', async (req, res, next) => {
 });
 
 export default router;
+
+
+
