@@ -86,4 +86,26 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.get('/pages', async (req, res) => {
+  try {
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.day || '')) ? String(req.query.day) : null;
+    const days = [1, 7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 7;
+    const cond = (t) => day
+      ? `type='${t}' AND to_char(created_at AT TIME ZONE 'Africa/Libreville','YYYY-MM-DD') = $1`
+      : `type='${t}' AND ${W}`;
+    const r = await pool.query(
+      `SELECT v.path, v.views, v.visitors, (COALESCE(l.ms,0) / GREATEST(v.views,1) / 1000)::int AS avg_seconds
+       FROM (SELECT path, COUNT(*)::int AS views, COUNT(DISTINCT sid)::int AS visitors
+             FROM site_events WHERE ${cond('view')} GROUP BY path) v
+       LEFT JOIN (SELECT path, SUM(ms)::bigint AS ms FROM site_events WHERE ${cond('leave')} GROUP BY path) l USING (path)
+       ORDER BY v.views DESC LIMIT 50`,
+      [day || days]
+    );
+    res.json({ day, pages: r.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Erreur serveur' });
+  }
+});
 export default router;
+

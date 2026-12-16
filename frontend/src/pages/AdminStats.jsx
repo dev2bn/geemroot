@@ -1,10 +1,22 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 
 const headers = () => ({ 'x-admin-key': localStorage.getItem('adminKey') || '' })
 const RANGES = [[1, '24 h'], [7, '7 jours'], [30, '30 jours'], [90, '90 jours']]
 const dur = (s) => {
   s = Math.round(s || 0)
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`
+}
+const pretty = (p) => {
+  if (!p || p === '/') return 'Accueil'
+  try { return decodeURI(p) } catch (e) { return p }
+}
+const fmtDay = (d) => `${d.slice(8)}/${d.slice(5, 7)}`
+
+function lastDays(n) {
+  const out = []
+  const base = Date.now() + 3600000 // Libreville = UTC+1
+  for (let i = n - 1; i >= 0; i--) out.push(new Date(base - i * 86400000).toISOString().slice(0, 10))
+  return out
 }
 
 function Bars({ title, rows, empty }) {
@@ -28,16 +40,35 @@ export default function AdminStats() {
   const [days, setDays] = useState(7)
   const [d, setD] = useState(null)
   const [error, setError] = useState('')
+  const [sel, setSel] = useState(null)
+  const [detail, setDetail] = useState(null)
 
   useEffect(() => {
-    setD(null); setError('')
+    setD(null); setError(''); setSel(null)
     fetch(`/api/admin/stats?days=${days}`, { headers: headers() })
       .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
       .then(({ ok, j }) => { if (!ok) throw new Error(j.error || 'Erreur'); setD(j) })
       .catch((e) => setError(e.message))
   }, [days])
 
-  const maxDay = d ? Math.max(1, ...d.daily.map((x) => x.visitors)) : 1
+  useEffect(() => {
+    if (!sel) { setDetail(null); return }
+    setDetail(null)
+    const q = sel === 'all' ? `days=${days}` : `day=${sel}`
+    fetch(`/api/admin/stats/pages?${q}`, { headers: headers() })
+      .then((r) => r.json())
+      .then((j) => setDetail(j.pages || []))
+      .catch(() => setDetail([]))
+  }, [sel, days])
+
+  const series = useMemo(() => {
+    if (!d) return []
+    const map = Object.fromEntries(d.daily.map((x) => [x.day, x]))
+    return lastDays(days === 1 ? 2 : days).map((day) => ({ day, visitors: map[day]?.visitors || 0, views: map[day]?.views || 0 }))
+  }, [d, days])
+
+  const maxDay = Math.max(1, ...series.map((x) => x.visitors))
+  const press = (fn) => ({ role: 'button', tabIndex: 0, onClick: fn, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn() } } })
 
   return (
     <div className="st">
@@ -55,23 +86,46 @@ export default function AdminStats() {
         <>
           <div className="st-kpis">
             <div><span>Visiteurs</span><strong>{d.kpi.visitors}</strong></div>
-            <div><span>Pages vues</span><strong>{d.kpi.views}</strong></div>
+            <div className={`st-click ${sel === 'all' ? 'on' : ''}`} {...press(() => setSel(sel === 'all' ? null : 'all'))}>
+              <span>Pages vues</span><strong>{d.kpi.views}</strong><em>Cliquer pour voir lesquelles</em>
+            </div>
             <div><span>Temps moyen par visite</span><strong>{dur(d.kpi.avg_seconds)}</strong></div>
           </div>
 
           <div className="st-card">
             <h2>Visiteurs par jour</h2>
-            {d.daily.length === 0 && <p className="st-empty">Aucune visite sur cette période.</p>}
+            <p className="st-hint">Chaque colonne = un jour. Hauteur = nombre de visiteurs ce jour-là. Cliquer sur un jour pour voir ses pages.</p>
             <div className="st-chart">
-              {d.daily.map((x) => (
-                <div key={x.day} className="st-col" title={`${x.day} : ${x.visitors} visiteur(s), ${x.views} page(s)`}>
-                  <span className="st-colv">{x.visitors}</span>
-                  <div style={{ height: `${(x.visitors / maxDay) * 100}%` }} />
-                  <span className="st-cold">{x.day.slice(8)}/{x.day.slice(5, 7)}</span>
+              {series.map((x) => (
+                <div key={x.day} className={`st-col ${sel === x.day ? 'on' : ''}`} title={`${x.day} : ${x.visitors} visiteur(s), ${x.views} page(s) vue(s)`} {...press(() => setSel(sel === x.day ? null : x.day))}>
+                  <span className="st-colv">{x.visitors || ''}</span>
+                  <div className="st-wrap"><div className="st-bar" style={{ height: `${(x.visitors / maxDay) * 100}%` }} /></div>
+                  <span className="st-cold">{fmtDay(x.day)}</span>
                 </div>
               ))}
             </div>
           </div>
+
+          {sel && (
+            <div className="st-card">
+              <h2>{sel === 'all' ? 'Pages vues sur la période' : `Pages vues le ${fmtDay(sel)}`}</h2>
+              {!detail && <p className="st-empty">Chargement...</p>}
+              {detail && detail.length === 0 && <p className="st-empty">Aucune page vue.</p>}
+              {detail && detail.length > 0 && (
+                <div className="st-table">
+                  <div className="st-page st-head"><span>Page</span><span>Vues</span><span>Visiteurs</span><span>Temps moyen</span></div>
+                  {detail.map((p) => (
+                    <div key={p.path} className="st-page">
+                      <span className="st-label" title={p.path}>{pretty(p.path)}</span>
+                      <span>{p.views}</span>
+                      <span>{p.visitors}</span>
+                      <span className="st-dur">{dur(p.avg_seconds)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="st-grid">
             <Bars title="Appareils" rows={d.devices} empty="Pas encore de données." />
@@ -80,17 +134,6 @@ export default function AdminStats() {
           </div>
 
           <div className="st-grid st-grid2">
-            <div className="st-card">
-              <h2>Pages les plus vues</h2>
-              {d.pages.length === 0 && <p className="st-empty">Pas encore de données.</p>}
-              {d.pages.map((p) => (
-                <div key={p.path} className="st-page">
-                  <span className="st-label" title={p.path}>{p.path}</span>
-                  <span>{p.views} vue(s)</span>
-                  <span className="st-dur">{dur(p.avg_seconds)}</span>
-                </div>
-              ))}
-            </div>
             <Bars title="Clics les plus fréquents" rows={d.clicks} empty="Aucun clic enregistré." />
             <Bars title="Recherches des visiteurs" rows={d.searches} empty="Aucune recherche enregistrée." />
           </div>
