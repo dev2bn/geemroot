@@ -962,3 +962,14 @@ img { max-width: 100%; }
 .fp-modal { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; max-height: 88dvh; }
 .fp-bubble { display: grid; place-items: center; padding: 0; }
 .fp-bubble svg { display: block; }
+
+/* ===== BULLE FORMULAIRE : PLUS PETITE ===== */
+.fp-bubble { width: 44px; height: 44px; font-size: 1rem; }
+.fp-bubble svg { width: 20px; height: 20px; }
+.fp-tip { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+.fp-tip::after { right: 32px; }
+@media (max-width: 680px) { .fp-tip { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); } }
+
+/* ===== BULLE FORMULAIRE : MEME VERT QUE LE BOUTON PANIER ===== */
+.fp-bubble { background: var(--gr-lime, #d7e36b); background-image: none; color: var(--gr-olive-deep, #232b12); box-shadow: 0 8px 22px rgba(35,43,18,.28); transition: background .3s, transform .3s; }
+.fp-bubble:hover { background: #fff; transform: translateY(-1px); }
