@@ -62,6 +62,7 @@ export default function App() {
             <Route path="formulaires/:id/resultats" element={<AdminFormResults />} />
             <Route path="stock" element={<AdminStock />} />
             <Route path="comptabilite" element={<AdminAccounting />} />
+            <Route path="statistiques" element={<AdminStats />} />
           </Route>
         </Routes>
       </main>
@@ -69,6 +70,7 @@ export default function App() {
     </div>
   )
 }
+
 
 
 
