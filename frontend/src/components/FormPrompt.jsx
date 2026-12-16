@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 
 const empty = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)
 
@@ -155,7 +155,7 @@ export default function FormPrompt() {
               <>
                 <h3>{form.title}</h3>
                 <p className="fp-prog">Étape {step + 1} / {keys.length}</p>
-                <div className="fp-bar"><div style={{ width: `%` }} /></div>
+                <div className="fp-bar"><div style={{ width: `${((step + 1) / keys.length) * 100}%` }} /></div>
                 {current.map((q) => (
                   <div key={q.id} className="fp-q">
                     <label className="fp-label">{q.label}{q.required && ' *'}</label>
