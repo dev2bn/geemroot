@@ -957,3 +957,8 @@ img { max-width: 100%; }
 .fp-tip-x:hover { background: rgba(255,255,255,.24); }
 @keyframes fp-pulse { 70% { box-shadow: 0 0 0 8px rgba(215,227,107,0); } 100% { box-shadow: 0 0 0 0 rgba(215,227,107,0); } }
 @media (prefers-reduced-motion: reduce) { .fp-tip::before { animation: none; } .fp-tip { transition: none; } }
+
+/* ===== FORMULAIRE : SCROLL + ICONE ===== */
+.fp-modal { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; max-height: 88dvh; }
+.fp-bubble { display: grid; place-items: center; padding: 0; }
+.fp-bubble svg { display: block; }

@@ -138,11 +138,11 @@ export default function FormPrompt() {
           <span>Donnez-nous votre avis en 1 minute</span>
           <button type="button" className="fp-tip-x" aria-label="Masquer" onClick={(e) => { e.stopPropagation(); setTip(false); try { sessionStorage.setItem('fpTip', '1') } catch (err) {} }}>✕</button>
         </div>
-      )}<button className="fp-bubble" onClick={() => setOpen(true)} aria-label="Ouvrir le formulaire">?</button>
+      )}<button className="fp-bubble" onClick={() => setOpen(true)} aria-label="Ouvrir le formulaire"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></svg></button>
 
       {open && (
         <div className="fp-overlay" onClick={close}>
-          <div className="fp-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="fp-modal" data-lenis-prevent onClick={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()} onTouchMove={(e) => e.stopPropagation()}>
             <button className="fp-x" onClick={close} aria-label="Fermer">✕</button>
             {done ? (
               <div className="fp-done">
@@ -176,5 +176,6 @@ export default function FormPrompt() {
     </>
   )
 }
+
 
 
