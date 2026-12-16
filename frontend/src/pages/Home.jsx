@@ -107,6 +107,14 @@ export default function Home() {
     const ctx = gsap.context(() => {
       gsap.from('.gr-hero .gr-mask > span', { yPercent: 115, duration: 1.4, ease: 'power4.out', stagger: 0.14, delay: 0.2 })
       gsap.from('.gr-hero .gr-eyebrow, .gr-hero-text p, .gr-hero-text .gr-btn', { opacity: 0, y: 20, duration: 1.1, ease: 'power3.out', delay: 0.8, stagger: 0.1 })
+    }, root)
+    return () => ctx.revert()
+  }, [])
+
+  useEffect(() => {
+    if (!settings.hero_image) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ctx = gsap.context(() => {
       gsap.from('.gr-hero-media img', { scale: 1.15, duration: 2.2, ease: 'power3.out' })
       gsap.to('.gr-hero-media img', {
         yPercent: 10, ease: 'none',
@@ -114,8 +122,7 @@ export default function Home() {
       })
     }, root)
     return () => ctx.revert()
-  }, [])
-
+  }, [settings.hero_image])
   useEffect(() => {
     const t = setTimeout(() => ScrollTrigger.refresh(), 500)
     return () => clearTimeout(t)
@@ -351,6 +358,7 @@ export default function Home() {
     </div>
   )
 }
+
 
 
 
