@@ -2,6 +2,7 @@
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import FormPrompt from './components/FormPrompt'
+import Tracker from './components/Tracker'
 import Catalog from './pages/catalog'
 import Home from './pages/Home'
 import Products from './pages/Products'
@@ -23,6 +24,7 @@ import AdminFormResults from './pages/AdminFormResults'
 import AdminStock from './pages/AdminStock'
 import AdminSettings from './pages/AdminSettings'
 import AdminAccounting from './pages/AdminAccounting'
+import AdminStats from './pages/AdminStats'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -33,6 +35,7 @@ export default function App() {
     <div className="app">
       {!isAdmin && !isHome && <Navbar />}
       {!isAdmin && <FormPrompt />}
+      {!isAdmin && <Tracker />}
       <main className={isAdmin || isHome ? '' : 'main'}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -66,5 +69,7 @@ export default function App() {
     </div>
   )
 }
+
+
 
 

@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import pool from './db.js';
@@ -13,6 +13,7 @@ import commentsRouter from './routes/comments.js';
 import adminCommentsRouter from './routes/adminComments.js';
 import formsRouter from './routes/forms.js';
 import adminFormsRouter from './routes/adminForms.js';
+import statsRouter, { trackRouter } from './routes/analytics.js';
 
 dotenv.config();
 
@@ -22,6 +23,8 @@ app.use(express.json());
 app.use('/api/admin/comments', adminCommentsRouter);
 app.use('/api/comments', commentsRouter);
 app.use('/api/admin/forms', adminFormsRouter);
+app.use('/api/admin/stats', statsRouter);
+app.use('/api/track', trackRouter);
 app.use('/api/forms', formsRouter);
 app.use('/api/admin/settings', adminSettingsRouter);
 app.use('/api/settings', settingsRouter);

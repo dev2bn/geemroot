@@ -27,13 +27,13 @@ function Ico({ name }) {
 const GROUPS = [
   { label: 'Ventes', items: [['/admin', 'Commandes', 'orders', true], ['/admin/clients', 'Clients', 'clients'], ['/admin/avis', 'Avis', 'reviews']] },
   { label: 'Catalogue', items: [['/admin/produits', 'Produits', 'products', true], ['/admin/produits/nouveau', 'Nouveau produit', 'plus'], ['/admin/rubriques', 'Rubriques', 'tag'], ['/admin/stock', 'Stock', 'stock']] },
-  { label: 'Gestion', items: [['/admin/comptabilite', 'Comptabilité', 'chart'], ['/admin/formulaires', 'Formulaires', 'form'], ['/admin/apparence', 'Apparence', 'sliders']] },
+  { label: 'Gestion', items: [['/admin/statistiques', 'Statistiques', 'chart'], ['/admin/comptabilite', 'Comptabilité', 'chart'], ['/admin/formulaires', 'Formulaires', 'form'], ['/admin/apparence', 'Apparence', 'sliders']] },
 ]
 
 const TITLES = [
   ['/admin/produits/nouveau', 'Nouveau produit'], ['/admin/produits', 'Produits'], ['/admin/clients', 'Clients'],
   ['/admin/client', 'Client'], ['/admin/avis', 'Avis'], ['/admin/rubriques', 'Rubriques'], ['/admin/stock', 'Stock'],
-  ['/admin/comptabilite', 'Comptabilité'], ['/admin/formulaires', 'Formulaires'], ['/admin/apparence', 'Apparence'],
+  ['/admin/statistiques', 'Statistiques'], ['/admin/comptabilite', 'Comptabilité'], ['/admin/formulaires', 'Formulaires'], ['/admin/apparence', 'Apparence'],
   ['/admin/commande', 'Commande'], ['/admin/facture', 'Facture'],
 ]
 
@@ -109,3 +109,4 @@ export default function AdminLayout() {
     </div>
   )
 }
+

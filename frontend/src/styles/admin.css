@@ -151,3 +151,28 @@ body:has(.adl), body:has(.adm-login) { background:#f5f6f0; }
   .adl.adl .np-bar { padding-bottom:.85rem; bottom:3.9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .adl *, .adm-login * { transition:none !important; } }
+
+/* ===== STATISTIQUES ===== */
+.st-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:.85rem; margin-bottom:1rem; }
+.st-kpis > div, .st-card { background:var(--surface,#fff); border:1px solid var(--line,#e3e6d6); border-radius:14px; }
+.st-kpis > div { display:grid; gap:.2rem; padding:1rem 1.2rem; }
+.st-kpis span { font-size:.85rem; color:var(--mute,#5f6750); }
+.st-kpis strong { font:400 1.9rem/1.1 'Fraunces',Georgia,serif; color:var(--deep,#1f2710); }
+.st-card { margin-bottom:.85rem; padding:1.1rem 1.2rem; min-width:0; }
+.st-card h2 { margin-bottom:.8rem !important; }
+.st-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:.85rem; }
+.st-grid2 { grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+.st-empty { color:var(--mute,#5f6750); font-size:.9rem; }
+.st-row { display:grid; grid-template-columns:minmax(0,1.2fr) 1fr auto; align-items:center; gap:.7rem; padding:.3rem 0; font-size:.9rem; }
+.st-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-track { height:8px; border-radius:99px; background:var(--soft,#eceedd); overflow:hidden; }
+.st-track div { height:100%; border-radius:99px; background:var(--brand,#4f5c25); }
+.st-n { font-weight:600; min-width:1.5rem; text-align:right; }
+.st-page { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:.8rem; padding:.45rem 0; border-top:1px solid var(--line,#e3e6d6); font-size:.9rem; }
+.st-page:first-of-type { border-top:0; }
+.st-dur { color:var(--mute,#5f6750); min-width:4.5rem; text-align:right; }
+.st-chart { display:flex; align-items:flex-end; gap:6px; height:170px; overflow-x:auto; padding-bottom:1.4rem; }
+.st-col { position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; flex:1 0 26px; height:100%; }
+.st-col > div { width:100%; min-height:3px; border-radius:6px 6px 0 0; background:var(--brand,#4f5c25); }
+.st-colv { font-size:.72rem; color:var(--mute,#5f6750); }
+.st-cold { position:absolute; bottom:-1.3rem; font-size:.68rem; color:var(--mute,#5f6750); white-space:nowrap; }
